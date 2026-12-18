@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: Ink Marker
+    orgId: 1
+    folder: Ink Marker Production
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
