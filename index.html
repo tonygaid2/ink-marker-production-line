@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>INKFLOW | Marker Manufacturing</title>
+<title>INKFLOW | Ink Marker Production Line</title>
+<meta name="description" content="Ink marker production line simulation with Python, InfluxDB and Grafana - SRH Advanced Programming Project.">
 <style>
 :root{--bg:#0b1118;--panel:#121d28;--panel2:#172533;--line:#26394a;--text:#eaf2f8;--muted:#91a5b6;--lime:#b9f36b;--cyan:#5dd7e8;--red:#ff6b6b;--amber:#ffca68}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#1b3444 0,transparent 28%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Arial}
@@ -22,34 +23,103 @@ button{border:0;border-radius:8px;padding:12px 19px;font-weight:800;cursor:point
 .hmi{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.status{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:15px}.pill{padding:5px 10px;border-radius:30px;background:#293b2b;color:var(--lime);font-size:11px;font-weight:800}.track{display:flex;gap:8px;align-items:center;margin:25px 0}.track span{height:8px;flex:1;background:#2c4353;border-radius:20px}.track span.done{background:var(--lime)}.log{height:190px;overflow:auto;color:var(--muted);font:12px/1.8 ui-monospace,monospace}.log div{border-bottom:1px solid #20313e;padding:4px 0}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.controls button{padding:10px 14px}.temp{width:100%;accent-color:var(--lime);margin:14px 0}
 footer{border-top:1px solid var(--line);padding:30px 24px;color:var(--muted);text-align:center;font-size:12px}
 @media(max-width:800px){nav{display:none}.hero,.hmi{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.stations{grid-template-columns:repeat(2,1fr)}}
+
+html{scroll-behavior:smooth}
+.lead{max-width:760px}
+a.btn{display:inline-block;border-radius:8px;padding:12px 19px;font-weight:800;text-decoration:none;background:var(--lime);color:#14200c}a.btn.secondary{background:#243647;color:var(--text);border:1px solid #3a5266}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}.shot{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.shot img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid #1d2f3d}.shot figcaption{color:var(--muted);font-size:12px;margin-top:9px}.shot.wide{grid-column:1/-1}
+.arch{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}.node{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.node b{display:block;color:var(--lime);font-size:12px;letter-spacing:.1em;margin-bottom:6px}.node span{color:var(--muted);font-size:12px}.arrow{align-self:center;color:var(--lime);font-size:22px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.panel h3{margin:0 0 6px}.panel p{font-size:13px;margin:6px 0}.panel ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px}.panel li{margin:4px 0}
+pre{background:#0a1118;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;color:#cfe3f0;font:13px/1.7 ui-monospace,Consolas,monospace}
+.tag.red{background:#3a2328;color:#ff9aa2}.note{border-left:3px solid var(--lime);padding:4px 14px;color:var(--muted);margin:14px 0}
+footer a{color:var(--lime)}
+@media(max-width:800px){.shots,.cols{grid-template-columns:1fr}.arrow{display:none}}
 </style></head>
 <body>
-<header><div class="brand"><div class="mark">I</div> INKFLOW <span style="color:var(--muted);font-weight:500">/ LINE 01</span></div><nav><a href="#overview">Overview</a><a href="#process">Process</a><a href="#hmi">HMI</a><a href="#data">Monitoring</a></nav></header>
+<header><div class="brand"><div class="mark">I</div> INKFLOW <span style="color:var(--muted);font-weight:500">/ LINE 01</span></div><nav><a href="#overview">Overview</a><a href="#process">Process</a><a href="#system">System</a><a href="#screens">Screenshots</a><a href="#demo">Demo</a><a href="#tools">Tools</a></nav></header>
 <main class="wrap">
-<section class="hero" id="overview"><div><div class="eyebrow">SRH · APPLIED MECHATRONICS · ADVANCED PROGRAMMING</div><h1>Precision in<br><span>every stroke.</span></h1><p>An interactive production-line concept for assembling ink markers. Four manufacturing stations, automated quality checks and a compact operator interface.</p><div class="actions"><a href="#hmi"><button>Open control panel ↗</button></a><a href="#process"><button class="secondary">Explore process</button></a></div></div><div class="visual"><div class="marker-art"></div><div class="visual-label">PRODUCT STUDY / INK MARKER ASSEMBLY</div></div></section>
-<section class="metrics"><div class="metric"><small>Total produced</small><strong id="total">0</strong></div><div class="metric"><small>Accepted</small><strong id="accepted">0</strong></div><div class="metric"><small>Rejected</small><strong id="rejected">0</strong></div><div class="metric"><small>Machine state</small><strong id="state" style="font-size:19px;color:var(--amber)">STOPPED</strong></div></section>
+
+<section class="hero" id="overview"><div><div class="eyebrow">SRH · APPLIED MECHATRONICS · ADVANCED PROGRAMMING PROJECT</div><h1>Precision in<br><span>every stroke.</span></h1>
+<p class="lead">INKFLOW simulates the automated assembly of an ink marker in four stations. A Python backend runs the line and its quality control, a web HMI lets the operator start, stop and reset it, InfluxDB stores every measurement and Grafana shows the production data live.</p>
+<div class="actions"><a class="btn" href="#screens">See it running ↗</a><a class="btn secondary" href="https://github.com/tonygaid2/ink-marker-production-line">Source code on GitHub</a></div></div>
+<div class="visual"><div class="marker-art"></div><div class="visual-label">PRODUCT STUDY / INK MARKER ASSEMBLY</div></div></section>
+
+<section class="metrics">
+<div class="metric"><small>Assembly stations</small><strong>4</strong></div>
+<div class="metric"><small>Fault types</small><strong>3</strong></div>
+<div class="metric"><small>Services in Docker</small><strong>3</strong></div>
+<div class="metric"><small>Dashboard panels</small><strong>10</strong></div>
+</section>
+
 <section id="process"><div class="section-head"><div><div class="eyebrow">01 / MANUFACTURING FLOW</div><h2>Four steps to a finished marker.</h2></div><div class="eyebrow">IN → ASSEMBLE → INSPECT → OUT</div></div><div class="stations">
-<div class="station"><div class="num">STATION 01</div><h3>Barrel preparation</h3><p>Feed and inspect the plastic marker barrel for cracks or deformation.</p><span class="tag">BODY CHECK</span></div>
-<div class="station"><div class="num">STATION 02</div><h3>Ink reservoir</h3><p>Insert the ink-filled reservoir and verify its seating and fill level.</p><span class="tag">INK DOSING</span></div>
-<div class="station"><div class="num">STATION 03</div><h3>Felt tip fitting</h3><p>Install the writing tip and check alignment and secure fit.</p><span class="tag">TIP ALIGNMENT</span></div>
-<div class="station"><div class="num">STATION 04</div><h3>Cap installation</h3><p>Fit the protective cap and perform the final product inspection.</p><span class="tag">FINAL QC</span></div>
+<div class="station"><div class="num">STATION 01</div><h3>Tip assembly</h3><p>The felt tip is fitted. A missing or badly seated tip is detected here.</p><span class="tag">TIP CHECK</span></div>
+<div class="station"><div class="num">STATION 02</div><h3>Ink container insertion</h3><p>The ink container is inserted from the magazine, which loses 2 % of its ink with every marker.</p><span class="tag">INK LEVEL</span></div>
+<div class="station"><div class="num">STATION 03</div><h3>Marker body assembly</h3><p>The body is joined to the tip and ink container and checked for alignment.</p><span class="tag">ALIGNMENT</span></div>
+<div class="station"><div class="num">STATION 04</div><h3>Cap installation</h3><p>The cap is fitted and the finished marker goes through the quality inspection.</p><span class="tag">FINAL QC</span></div>
+</div>
+<p class="note">Quality rule: every finished marker is inspected. The defect risk is 5 % and rises by 1 % per °C above 36 °C. A rejected marker is counted as defective and the failing station is recorded as the reason.</p>
+</section>
+
+<section id="system"><div class="section-head"><div><div class="eyebrow">02 / SYSTEM</div><h2>From machine to dashboard.</h2></div><div class="eyebrow">RUNS WITH ONE COMMAND</div></div>
+<div class="arch">
+<div class="node"><b>HMI</b><span>Web page with START, STOP and RESET, machine state, fault banner and defect reasons</span></div><div class="arrow">→</div>
+<div class="node"><b>BACKEND</b><span>Python / Flask simulation with a thread-safe state machine and quality control</span></div><div class="arrow">→</div>
+<div class="node"><b>INFLUXDB</b><span>Time-series database with state, temperature, ink level, counts and faults</span></div><div class="arrow">→</div>
+<div class="node"><b>GRAFANA</b><span>Provisioned dashboard with live panels and state history</span></div>
+</div>
+<div class="cols" style="margin-top:14px">
+<div class="panel"><h3>Machine states</h3><p>The line is always in one of three states.</p><ul><li><b>RUNNING:</b> the four stations work one after another</li><li><b>STOPPED:</b> stopped by the operator, the machine cools down</li><li><b>FAULT:</b> stopped by an error, START is blocked until RESET</li></ul></div>
+<div class="panel"><h3>Faults</h3><p>The backend raises a fault and shows the reason in the HMI.</p><ul><li><b>Over-temperature</b> at 42 °C, the machine heats up while it runs</li><li><b>Ink magazine empty</b> at station 2</li><li><b>Mechanical jam</b>, a random 0.5 % chance per station</li></ul></div>
+<div class="panel"><h3>Data sent to Grafana</h3><p>Every stage change and every finished product writes one data point.</p><ul><li>Machine state and fault reason</li><li>Temperature and ink level</li><li>Total, good and defective products</li><li>Defects per station</li></ul></div>
 </div></section>
-<section id="hmi"><div class="section-head"><div><div class="eyebrow">02 / HUMAN MACHINE INTERFACE</div><h2>Operator control desk.</h2></div><div class="eyebrow">SIMULATION MODE</div></div><div class="hmi">
+
+<section id="screens"><div class="section-head"><div><div class="eyebrow">03 / THE REAL SYSTEM</div><h2>Screenshots.</h2></div><div class="eyebrow">DOCKER · FLASK · INFLUXDB · GRAFANA</div></div>
+<div class="shots">
+<figure class="shot"><img src="images/hmi-running.jpg" alt="INKFLOW operator HMI while the line is running" loading="lazy"><figcaption>HMI while the line is running: the current station is highlighted.</figcaption></figure>
+<figure class="shot"><img src="images/hmi-fault.jpg" alt="INKFLOW HMI showing an over-temperature machine fault" loading="lazy"><figcaption>HMI in FAULT: over-temperature at 42 °C, START is blocked until RESET.</figcaption></figure>
+<figure class="shot wide"><img src="images/grafana-dashboard.jpg" alt="Grafana dashboard with production counts, temperature, ink level, faults and machine state history" loading="lazy"><figcaption>Grafana dashboard: production counts, temperature with warning and limit lines, ink level, faults, defects per station and machine state history.</figcaption></figure>
+</div></section>
+
+<section id="demo"><div class="section-head"><div><div class="eyebrow">04 / TRY IT IN THE BROWSER</div><h2>Operator control demo.</h2></div><div class="eyebrow">BROWSER SIMULATION</div></div>
+<p style="margin-top:0">GitHub Pages can only host static pages, so this is a small browser version of the HMI for trying out the idea. The real system with the database and Grafana is shown above and runs locally in Docker.</p>
+<div class="metrics" style="margin:12px 0 15px"><div class="metric"><small>Total produced</small><strong id="total">0</strong></div><div class="metric"><small>Accepted</small><strong id="accepted">0</strong></div><div class="metric"><small>Rejected</small><strong id="rejected">0</strong></div><div class="metric"><small>Machine state</small><strong id="state" style="font-size:19px;color:var(--amber)">STOPPED</strong></div></div>
+<div class="hmi">
 <div class="panel"><div class="status"><b>Production controller</b><span class="pill" id="pill">● STOPPED</span></div><div style="color:var(--muted);font-size:12px">CURRENT STATION</div><h2 id="station">Waiting for start</h2><div class="track"><span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span></div><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:12px"><span>Cycle progress</span><b id="progress">0 / 4</b></div><div class="controls"><button onclick="startLine()">▶ Start</button><button class="secondary" onclick="stopLine()">Ⅱ Stop</button><button class="danger" onclick="resetLine()">↻ Reset</button></div></div>
-<div class="panel"><div class="status"><b>Quality & telemetry</b><span class="pill">LIVE SIM</span></div><div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Temperature</span><b><span id="tempVal">24</span> °C</b></div><input class="temp" id="temp" type="range" min="15" max="95" value="24" oninput="setTemp(this.value)"><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:12px"><span>15°C</span><span>80°C fault threshold</span><span>95°C</span></div><div class="section-head" style="margin:22px 0 8px"><b>Event log</b><span class="eyebrow">LATEST EVENTS</span></div><div class="log" id="log"><div>System initialized. Awaiting operator command.</div></div></div>
-</div></section>
-<section id="data"><div class="section-head"><div><div class="eyebrow">03 / DATA & MONITORING</div><h2>Signals worth watching.</h2></div></div><div class="metrics"><div class="metric"><small>Temperature</small><strong><span id="tempMetric">24</span>°C</strong></div><div class="metric"><small>Yield rate</small><strong id="yield">—</strong></div><div class="metric"><small>Last product</small><strong id="last" style="font-size:20px">—</strong></div><div class="metric"><small>Defect status</small><strong id="quality" style="font-size:18px">Awaiting</strong></div></div><p>This browser demonstration simulates the operator interface. A full deployment can connect a Python/Flask backend to InfluxDB and Grafana for persistent telemetry, as required by the project brief.</p></section>
-</main><footer>INKFLOW · INK MARKER PRODUCTION LINE · SRH ADVANCED PROGRAMMING PROJECT</footer>
+<div class="panel"><div class="status"><b>Quality &amp; telemetry</b><span class="pill">DEMO</span></div><div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Temperature</span><b><span id="tempVal">22</span> °C</b></div><input class="temp" id="temp" type="range" min="20" max="50" value="22" oninput="setTemp(this.value)"><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:12px"><span>20 °C</span><span>42 °C fault threshold</span><span>50 °C</span></div><div class="section-head" style="margin:22px 0 8px"><b>Event log</b><span class="eyebrow">LATEST EVENTS</span></div><div class="log" id="log"><div>System initialized. Awaiting operator command.</div></div></div>
+</div>
+<div class="metrics" style="margin:15px 0 0"><div class="metric"><small>Temperature</small><strong><span id="tempMetric">22</span> °C</strong></div><div class="metric"><small>Yield rate</small><strong id="yield">—</strong></div><div class="metric"><small>Last product</small><strong id="last" style="font-size:20px">—</strong></div><div class="metric"><small>Defect status</small><strong id="quality" style="font-size:18px">Awaiting</strong></div></div>
+</section>
+
+<section id="tools"><div class="section-head"><div><div class="eyebrow">05 / TOOLS &amp; RUNNING IT</div><h2>How it was built.</h2></div></div>
+<div class="cols">
+<div class="panel"><h3>Git &amp; GitHub</h3><p>The project is version-controlled with Git. The code, the Docker set-up, the Grafana configuration and this website are in one GitHub repository, and GitHub Pages hosts this page.</p></div>
+<div class="panel"><h3>Docker</h3><p>Docker Compose starts the Python app, InfluxDB and Grafana together. Grafana is provisioned from files, so the data source and dashboard are ready without any manual set-up.</p></div>
+<div class="panel"><h3>AI assistance</h3><p>Claude (Anthropic) helped to find configuration errors, to extend the simulation with faults and to draft the documentation. The prompts, the errors found and how they were fixed are in the appendix of the project report.</p></div>
+</div>
+<div class="section-head" style="margin-top:34px"><div><h2 style="font-size:22px">Run it yourself</h2></div></div>
+<pre>git clone https://github.com/tonygaid2/ink-marker-production-line.git
+cd ink-marker-production-line
+docker compose up --build -d
+
+HMI       http://localhost:5000
+Grafana   http://localhost:3001   (admin / inkmarker-grafana-2026)
+InfluxDB  http://localhost:8087   (admin / inkmarker-admin-2026)</pre>
+<p style="font-size:12px">The passwords are for local coursework use only and must be changed before any real deployment.</p>
+</section>
+</main>
+<footer>INKFLOW · INK MARKER PRODUCTION LINE · SRH ADVANCED PROGRAMMING PROJECT · Ziad Salama · <a href="https://github.com/tonygaid2/ink-marker-production-line">GitHub repository</a></footer>
 <script>
-const names=["Barrel preparation","Ink reservoir insertion","Felt tip installation","Cap installation"];
-let running=false, fault=false, total=0, accepted=0, rejected=0, temp=24, step=0, timer=null, product=0;
+const names=["Tip assembly","Ink container insertion","Marker body assembly","Cap installation"];
+const reasons=["Tip missing or incorrectly seated","Ink container not detected","Marker body alignment out of tolerance","Cap not fitted correctly"];
+const LIMIT=42;
+let running=false, fault=false, total=0, accepted=0, rejected=0, temp=22, step=0, timer=null, product=0;
 const $=id=>document.getElementById(id);
 function log(s){let d=document.createElement("div");d.textContent=new Date().toLocaleTimeString()+"  "+s;$("log").prepend(d)}
-function paint(){ $("total").textContent=total;$("accepted").textContent=accepted;$("rejected").textContent=rejected;$("state").textContent=fault?"FAULT":running?"RUNNING":"STOPPED";$("state").style.color=fault?"var(--red)":running?"var(--lime)":"var(--amber)";$("pill").textContent="● "+(fault?"FAULT":running?"RUNNING":"STOPPED");$("pill").style.background=fault?"#512b32":running?"#293b2b":"#293746";$("station").textContent=running?names[Math.min(step,3)]:fault?"Temperature fault": "Waiting for start";$("progress").textContent=(running?step+1:0)+" / 4";for(let i=1;i<=4;i++)$("s"+i).className=i<=step?"done":"";$("yield").textContent=total?Math.round(accepted/total*100)+"%":"—";$("last").textContent=product?"IM-"+String(product).padStart(4,"0"):"—";$("quality").textContent=total?(rejected?"Inspection active":"All accepted"):"Awaiting"}
-function cycle(){if(!running||fault)return;step++;if(step<=4){paint();log("IM-"+String(product+1).padStart(4,"0")+" · "+names[step-1]+" complete");if(step===4){product++;total++;let bad=Math.random()<.13; if(bad){rejected++;log("IM-"+String(product).padStart(4,"0")+" REJECTED · simulated assembly defect")}else{accepted++;log("IM-"+String(product).padStart(4,"0")+" ACCEPTED · passed final inspection")}step=0;paint()}}}
-function startLine(){if(fault)return;if(running)return;running=true;log("Production line started");paint();timer=setInterval(cycle,1000)}
-function stopLine(){running=false;clearInterval(timer);log("Production line stopped by operator");paint()}
-function resetLine(){stopLine();fault=false;step=0;total=accepted=rejected=product=0;$("temp").value=24;temp=24;$("tempVal").textContent=24;$("tempMetric").textContent=24;log("Counters and machine state reset");paint()}
-function setTemp(v){temp=+v;$("tempVal").textContent=v;$("tempMetric").textContent=v;if(temp>80){fault=true;running=false;clearInterval(timer);log("MACHINE FAULT · temperature exceeded 80°C")}paint()}
+function paint(){ $("total").textContent=total;$("accepted").textContent=accepted;$("rejected").textContent=rejected;$("state").textContent=fault?"FAULT":running?"RUNNING":"STOPPED";$("state").style.color=fault?"var(--red)":running?"var(--lime)":"var(--amber)";$("pill").textContent="● "+(fault?"FAULT":running?"RUNNING":"STOPPED");$("pill").style.background=fault?"#512b32":running?"#293b2b":"#293746";$("station").textContent=fault?"Over-temperature fault":running?names[Math.min(step,3)]:"Waiting for start";$("progress").textContent=(running?step:0)+" / 4";for(let i=1;i<=4;i++)$("s"+i).className=i<=step?"done":"";$("yield").textContent=total?Math.round(accepted/total*100)+"%":"—";$("last").textContent=product?"IM-"+String(product).padStart(4,"0"):"—";$("quality").textContent=total?(rejected?"Inspection active":"All accepted"):"Awaiting"}
+function cycle(){if(!running||fault)return;step++;paint();log("IM-"+String(product+1).padStart(4,"0")+" · "+names[step-1]+" complete");if(step===4){product++;total++;let p=.05+Math.max(0,temp-36)*.01;if(Math.random()<p){rejected++;log("IM-"+String(product).padStart(4,"0")+" REJECTED · "+reasons[Math.floor(Math.random()*4)])}else{accepted++;log("IM-"+String(product).padStart(4,"0")+" ACCEPTED · passed final inspection")}step=0;paint()}}
+function startLine(){if(fault){log("START blocked · press RESET to clear the fault");return}if(running)return;running=true;log("Production line started");paint();timer=setInterval(cycle,1000)}
+function stopLine(){running=false;clearInterval(timer);log("Production line stopped");paint()}
+function resetLine(){stopLine();fault=false;step=0;total=accepted=rejected=product=0;$("temp").value=22;temp=22;$("tempVal").textContent=22;$("tempMetric").textContent=22;log("Fault cleared, counters and machine reset");paint()}
+function setTemp(v){temp=+v;$("tempVal").textContent=v;$("tempMetric").textContent=v;if(temp>=LIMIT&&!fault){fault=true;running=false;clearInterval(timer);log("MACHINE FAULT · temperature reached "+LIMIT+" °C")}paint()}
 paint();
 </script></body></html>
