@@ -52,3 +52,7 @@ Set `STAGE_SECONDS` (default 1.0) in the `app` service of `docker-compose.yml` t
 The HMI and database are separate from the public GitHub Pages website. GitHub Pages is static hosting; the Python simulation and database run locally through Docker unless deployed to a server.
 
 Credentials above are for local coursework demonstration only. Change them before any public deployment.
+
+## Repository ownership
+
+Maintained by tonygaid2.
